@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>HealthConnect Virtual Clinic</title>
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f4f6f9; min-height: 100vh; display: flex; flex-direction: column; }
+        .header-shadow { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); }
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06); }
+        .pending-status { color: #d9534f; font-weight: 600; }
+        .footer { margin-top: auto; }
+        .page-content { display: none; }
+        @media (max-width: 768px) {
+            .menu-icon { display: block !important; cursor: pointer; }
+            .nav-links { display: none; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background-color: white; border-top: 1px solid #e5e7eb; z-index: 10; padding-bottom: 8px; }
+            .nav-links.active { display: flex; }
+            .nav-links a { padding: 10px 24px; width: 100%; border-radius: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header / Navigation -->
+    <header class="bg-white header-shadow sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+            <div class="flex items-center space-x-2">
+                <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                <div class="brand">
+                    <h1 class="text-xl font-bold text-gray-800">HealthConnect</h1>
+                    <div class="text-xs text-indigo-500 font-medium hidden sm:block">Virtual Clinic Demo</div>
+                </div>
+            </div>
+            
+            <nav id="nav-links" class="nav-links flex space-x-4 md:space-x-6 items-center">
+                <a onclick="showPage('home')" class="nav-link-btn nav-link-home text-gray-600 hover:text-indigo-600 text-sm transition cursor-pointer">Home</a>
+                <a onclick="showPage('doctors')" class="nav-link-btn nav-link-doctors text-gray-600 hover:text-indigo-600 text-sm transition cursor-pointer">Doctors</a>
+                <a onclick="showPage('booking')" class="nav-link-btn nav-link-booking text-gray-600 hover:text-indigo-600 text-sm transition cursor-pointer">Book Appointment</a>
+                <a onclick="showPage('login')" id="login-anchor" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition shadow-md cursor-pointer">
+                    <span id="login-btn-text">Login</span>
+                </a>
+            </nav>
+
+            <div class="menu-icon md:hidden text-gray-600 hover:text-indigo-600" onclick="toggleMenu()">
+                <svg id="menu-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                <svg id="menu-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- Home Page -->
+        <div id="page-home" class="page-content">
+            <div class="space-y-12">
+                <section class="bg-white p-8 rounded-xl card-shadow text-center">
+                    <h2 class="text-4xl font-extrabold text-gray-900 mb-4">Book Your Virtual Appointment Today</h2>
+                    <p class="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">Connect with certified doctors from the comfort of your home.</p>
+                    <button onclick="showPage('booking')" class="px-8 py-3 bg-indigo-600 text-white text-lg font-medium rounded-full hover:bg-indigo-700 transition duration-300 transform hover:scale-105 shadow-xl">
+                        Schedule Now
+                    </button>
+                </section>
+                
+                <section>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-6 border-b pb-2">Our Specialties</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- specialties -->
+                        <div class="bg-white p-6 rounded-xl card-shadow flex flex-col items-center text-center hover:shadow-lg transition">
+                            <svg class="w-10 h-10 text-pink-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3v-1m18-4v-1a3 3 0 00-3-3h-2.586a1 1 0 00-.707.293l-4.586 4.586z"></path></svg>
+                            <h4 class="text-lg font-medium text-gray-800">Pediatrics</h4>
+                            <p class="text-sm text-gray-500">Care for children from infant to adolescent.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl card-shadow flex flex-col items-center text-center hover:shadow-lg transition">
+                            <svg class="w-10 h-10 text-red-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v14a2 2 0 01-2 2H5a2 2 0 01-2-2v-2"></path></svg>
+                            <h4 class="text-lg font-medium text-gray-800">Cardiology</h4>
+                            <p class="text-sm text-gray-500">Expertise in heart health and preventative care.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl card-shadow flex flex-col items-center text-center hover:shadow-lg transition">
+                            <svg class="w-10 h-10 text-green-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.828a1 1 0 01-.175-1.077L13.59 7.42a1 1 0 011.076-.175l3.87 2.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <h4 class="text-lg font-medium text-gray-800">Dermatology</h4>
+                            <p class="text-sm text-gray-500">Specializing in skin, hair, and nail conditions.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl card-shadow flex flex-col items-center text-center hover:shadow-lg transition">
+                            <svg class="w-10 h-10 text-blue-500 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                            <h4 class="text-lg font-medium text-gray-800">General Practice</h4>
+                            <p class="text-sm text-gray-500">Your first stop for day-to-day illness and wellness.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Doctors Page -->
+        <div id="page-doctors" class="page-content">
+            <section>
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 border-b pb-3">Our Expert Medical Team</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="doctors-list">
+                    <!-- doctors cards will be injected -->
+                </div>
+            </section>
+        </div>
+
+        <!-- Booking Page -->
+        <div id="page-booking" class="page-content">
+            <div class="max-w-xl mx-auto">
+                <div class="bg-white p-8 rounded-xl card-shadow">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-2">Virtual Appointment Booking</h2>
+                    <p class="text-sm text-gray-500 mb-6">Fill in the details to request your slot. Your request will be reviewed by the admin.</p>
+                    
+                    <form id="booking-form">
+                        <div class="space-y-4">
+                            <div>
+                                <label for="booking-doctor-select" class="block text-sm font-medium text-gray-700 mb-1">Select Doctor</label>
+                                <select id="booking-doctor-select" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150" required>
+                                    <option value="">-- Choose a Doctor --</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label for="date-input" class="block text-sm font-medium text-gray-700 mb-1">Preferred Date</label>
+                                <input id="date-input" type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150" required/>
+                            </div>
+                            
+                            <div>
+                                <label for="name-input" class="block text-sm font-medium text-gray-700 mb-1">Your Full Name</label>
+                                <input id="name-input" type="text" placeholder="Full Name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150" required/>
+                            </div>
+                            
+                            <div>
+                                <label for="reason-textarea" class="block text-sm font-medium text-gray-700 mb-1">Reason for Visit</label>
+                                <textarea id="reason-textarea" placeholder="Briefly describe your symptoms/query" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <button type="submit" class="w-full py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition duration-150 ease-in-out shadow-lg">
+                                Submit Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Page -->
+        <div id="page-login" class="page-content">
+            <div class="max-w-md mx-auto">
+                <div class="bg-white p-8 rounded-xl card-shadow">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-6">Admin Login</h2>
+                    <form id="login-form">
+                        <div class="space-y-4">
+                            <div>
+                                <input id="login-email" type="email" placeholder="Email (any value for demo)" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required/>
+                            </div>
+                            <div>
+                                <input id="login-password" type="password" placeholder="Password (any value for demo)" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required/>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <button type="submit" class="w-full py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700 transition duration-150 shadow-lg">
+                                Login
+                            </button>
+                        </div>
+                    </form>
+                    <p class="text-sm text-gray-500 mt-4 text-center">Use any credentials to log in for this demo.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Page -->
+        <div id="page-admin" class="page-content">
+            <div class="space-y-10">
+                <h2 class="text-3xl font-bold text-gray-900 border-b pb-3">Admin Dashboard</h2>
+                <p class="text-sm font-semibold text-red-600">This is a DEMO for the Server Side Management Interface.</p>
+
+                <section>
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-2xl font-semibold text-gray-800">1. Manage Doctors</h3>
+                        <button class="px-4 py-2 bg-green-500 text-white text-sm font-medium rounded-lg hover:bg-green-600 transition duration-150 shadow-md" onclick="openModal('Add New Doctor Form', 'info', 'This would open a form to add a new doctor in a live application.')">
+                            + Add New Doctor
+                        </button>
+                    </div>
+                    
+                    <div class="overflow-x-auto bg-white rounded-xl card-shadow">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Specialty</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Schedule</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="doctor-table-body" class="bg-white divide-y divide-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section>
+                    <h3 class="text-2xl font-semibold text-gray-800 mb-4">2. Manage Bookings</h3>
+                    <div class="overflow-x-auto bg-white rounded-xl card-shadow">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Appt ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Doctor</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date/Time</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="booking-table-body" class="bg-white divide-y divide-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <button onclick="simulateLogout()" class="mt-8 px-4 py-2 bg-gray-500 text-white text-sm font-medium rounded-lg hover:bg-gray-600 transition duration-150 ease-in-out shadow-md">
+                    Logout
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="footer bg-white mt-8 py-4 border-t border-gray-200 text-center text-sm text-gray-500">
+        HealthConnect &copy; CSE Project Demo | Web Technology
+    </footer>
+
+    <!-- Modal -->
+    <div id="global-modal" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center p-4 z-50" style="display: none;">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm p-6">
+            <h3 id="modal-title" class="text-xl font-bold mb-4 text-indigo-600"></h3>
+            <p id="modal-message" class="text-gray-600 mb-6"></p>
+            <div class="flex justify-end space-x-3">
+                <button id="modal-confirm-delete" onclick="modalCancel()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition" style="display: none;">
+                    Cancel
+                </button>
+                <button id="modal-confirm-ok" onclick="modalConfirm()" class="px-4 py-2 text-sm font-medium text-white rounded-lg transition shadow-md bg-indigo-600 hover:bg-indigo-700">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT: consolidated and moved to bottom -->
+    <script>
+        // App State
+        const appState = {
+            page: 'home',
+            isAuthenticated: localStorage.getItem('hc_admin_auth') === 'true',
+            isMenuOpen: false,
+            doctors: [
+                { id: 'dave', name: 'Dr. Jigar Dave', specialty: 'Pediatrics', experience: '12 Yrs Exp.', schedule: 'Mon, Wed, Fri', description: 'Specializes in child wellness and vaccinations.' },
+                { id: 'sharma', name: 'Dr. Rina Sharma', specialty: 'Cardiology', experience: '15 Yrs Exp.', schedule: 'Tue, Thu', description: 'Expert in heart disease and preventative care.' },
+                { id: 'verma', name: 'Dr. Alok Verma', specialty: 'Dermatology', experience: '8 Yrs Exp.', schedule: 'Mon-Fri', description: 'Focuses on chronic skin conditions and cosmetic procedures.' }
+            ],
+            bookings: [
+                { id: 'A1001', patientName: 'Priya Singh', doctorId: 'dave', dateTime: '2025-10-01 10:00', status: 'Pending' },
+                { id: 'A1002', patientName: 'Sanjay Patel', doctorId: 'sharma', dateTime: '2025-10-01 11:30', status: 'Confirmed' }
+            ],
+            bookingForm: { doctorId: '', date: '', patientName: '', reason: '' },
+            loginForm: { email: '', password: '' },
+            isModalOpen: false, modalTitle: '', modalMessage: '', modalType: 'info', modalCallback: null, deleteTarget: { id: null, type: null, name: '' },
+        };
+
+        // Utility
+        function getDoctorName(id) {
+            const d = appState.doctors.find(x => x.id === id);
+            return d ? d.name : 'Unknown';
+        }
+
+        // Pages & nav
+        function showPage(pageName) {
+            let target = pageName;
+            if (pageName === 'admin' && !appState.isAuthenticated) target = 'login';
+            if (pageName === 'login' && appState.isAuthenticated) target = 'admin';
+
+            appState.page = target;
+
+            document.querySelectorAll('.page-content').forEach(el => el.style.display = 'none');
+            const el = document.getElementById('page-' + target);
+            if (el) el.style.display = 'block';
+
+            // nav highlight
+            document.querySelectorAll('.nav-link-btn').forEach(a => a.classList.remove('font-semibold', 'text-indigo-600'));
+            const navBtn = document.querySelector(`.nav-link-${pageName}`);
+            if (navBtn) navBtn.classList.add('font-semibold', 'text-indigo-600');
+
+            // close mobile menu
+            const navLinks = document.getElementById('nav-links');
+            if (navLinks) navLinks.classList.remove('active');
+            document.getElementById('menu-open').classList.remove('hidden');
+            document.getElementById('menu-close').classList.add('hidden');
+            appState.isMenuOpen = false;
+
+            // Render dynamic content on relevant pages
+            if (target === 'doctors') renderDoctors();
+            if (target === 'booking') populateDoctorSelect();
+            if (target === 'admin') renderAdminTable();
+        }
+
+        function toggleMenu() {
+            appState.isMenuOpen = !appState.isMenuOpen;
+            document.getElementById('nav-links').classList.toggle('active');
+            document.getElementById('menu-open').classList.toggle('hidden');
+            document.getElementById('menu-close').classList.toggle('hidden');
+        }
+
+        // Booking form submit
+        document.getElementById('booking-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const doctorId = document.getElementById('booking-doctor-select').value;
+            const date = document.getElementById('date-input').value;
+            const name = document.getElementById('name-input').value.trim();
+            const reason = document.getElementById('reason-textarea').value.trim();
+
+            if (!doctorId || !date || !name) {
+                openModal('Invalid', 'info', 'Please fill Doctor, Date and Name.');
+                return;
+            }
+
+            const newId = 'A' + (appState.bookings.length + 1001);
+            appState.bookings.push({
+                id: newId,
+                patientName: name,
+                doctorId,
+                dateTime: date,
+                status: 'Pending',
+                reason
+            });
+
+            // Reset
+            document.getElementById('booking-form').reset();
+            openModal('Booking Request Sent', 'success', 'Your appointment request was submitted with ID ' + newId + '.');
+            // If admin page open, refresh
+            if (appState.page === 'admin') renderAdminTable();
+        });
+
+        // Login form
+        document.getElementById('login-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            appState.isAuthenticated = true;
+            localStorage.setItem('hc_admin_auth', 'true');
+            updateHeaderLoginButton();
+            openModal('Login Successful', 'info', 'You are now logged in (demo).');
+            showPage('admin');
+        });
+
+        function simulateLogout() {
+            appState.isAuthenticated = false;
+            localStorage.removeItem('hc_admin_auth');
+            updateHeaderLoginButton();
+            openModal('Logout Successful', 'info', 'You have been logged out.');
+            showPage('home');
+        }
+
+        function updateHeaderLoginButton() {
+            const btn = document.getElementById('login-btn-text');
+            if (btn) btn.textContent = appState.isAuthenticated ? 'Admin Panel' : 'Login';
+        }
+
+        // Modal
+        function openModal(title, type, message, callback = null) {
+            appState.modalTitle = title; appState.modalType = type; appState.modalMessage = message; appState.modalCallback = callback; appState.isModalOpen = true;
+            document.getElementById('global-modal').style.display = 'flex';
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('modal-confirm-delete').style.display = (type === 'confirm') ? 'inline-block' : 'none';
+            document.getElementById('modal-confirm-ok').textContent = (type === 'confirm') ? 'Confirm Delete' : 'OK';
+            document.getElementById('modal-confirm-ok').className = (type === 'confirm') ? 'px-4 py-2 text-sm font-medium text-white rounded-lg transition shadow-md bg-red-500 hover:bg-red-600' : 'px-4 py-2 text-sm font-medium text-white rounded-lg transition shadow-md bg-indigo-600 hover:bg-indigo-700';
+        }
+        function modalConfirm() {
+            document.getElementById('global-modal').style.display = 'none';
+            if (appState.modalType === 'confirm' && appState.deleteTarget.id) executeDelete();
+            if (appState.modalCallback) appState.modalCallback(true);
+        }
+        function modalCancel() {
+            document.getElementById('global-modal').style.display = 'none';
+            if (appState.modalCallback) appState.modalCallback(false);
+            if (appState.modalType === 'confirm') openModal('Canceled', 'info', `Operation on ${appState.deleteTarget.name || 'item'} was canceled.`);
+            appState.deleteTarget = { id: null, type: null, name: '' };
+        }
+        function confirmDelete(itemName, id, type) {
+            appState.deleteTarget = { id, type, name: itemName };
+            openModal('Confirm Deletion', 'confirm', `Are you sure you want to delete ${itemName}? This action cannot be undone.`);
+        }
+        function executeDelete() {
+            const { id, type, name } = appState.deleteTarget;
+            if (type === 'doctor') appState.doctors = appState.doctors.filter(d => d.id !== id);
+            else if (type === 'booking') appState.bookings = appState.bookings.filter(b => b.id !== id);
+            appState.deleteTarget = { id: null, type: null, name: '' };
+            renderAdminTable();
+            openModal('Deleted', 'success', `${name} has been removed.`);
+        }
+
+        // Renderers
+        function renderDoctors() {
+            const container = document.getElementById('doctors-list');
+            if (!container) return;
+            container.innerHTML = appState.doctors.map(doctor => `
+                <div class="bg-white p-6 rounded-xl card-shadow hover:shadow-lg transition duration-300">
+                    <h4 class="text-xl font-semibold text-gray-800">${doctor.name}</h4>
+                    <div class="text-sm font-medium text-indigo-600 mb-3">${doctor.specialty} · ${doctor.experience}</div>
+                    <p class="text-sm text-gray-600 mb-4">${doctor.description}</p>
+                    <div class="text-xs text-gray-500 mb-4">Availability: <span class="font-semibold">${doctor.schedule}</span></div>
+                    <button onclick="selectDoctorAndBook('${doctor.id}')" class="w-full py-2 bg-indigo-500 text-white text-sm font-medium rounded-lg hover:bg-indigo-600 transition duration-150 ease-in-out shadow-md">
+                        Book Appointment
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function selectDoctorAndBook(doctorId) {
+            appState.bookingForm.doctorId = doctorId;
+            showPage('booking');
+            // pre-select in select element after it's populated
+            setTimeout(() => {
+                const sel = document.getElementById('booking-doctor-select');
+                if (sel) sel.value = doctorId;
+            }, 50);
+        }
+
+        function populateDoctorSelect() {
+            const select = document.getElementById('booking-doctor-select');
+            if (!select) return;
+            const currentValue = select.value || '';
+            select.innerHTML = `<option value="">-- Choose a Doctor --</option>` + appState.doctors.map(d => `<option value="${d.id}">${d.name} (${d.specialty})</option>`).join('');
+            if (currentValue) select.value = currentValue;
+            if (appState.bookingForm.doctorId) select.value = appState.bookingForm.doctorId;
+        }
+
+        function renderAdminTable() {
+            const doctorTableBody = document.getElementById('doctor-table-body');
+            const bookingTableBody = document.getElementById('booking-table-body');
+
+            if (doctorTableBody) {
+                doctorTableBody.innerHTML = appState.doctors.map(d => `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${d.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${d.specialty}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${d.schedule}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button onclick="openModal('Edit Doctor: ${escapeHtml(d.name)}', 'info', 'This would open an edit form')" class="text-white bg-blue-500 hover:bg-blue-600 px-3 py-1 rounded-lg text-xs mr-2 transition">Edit</button>
+                            <button onclick="confirmDelete('Doctor: ${escapeHtml(d.name)}', '${d.id}', 'doctor')" class="text-white bg-red-500 hover:bg-red-600 px-3 py-1 rounded-lg text-xs transition">Delete</button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            if (bookingTableBody) {
+                bookingTableBody.innerHTML = appState.bookings.map(b => {
+                    const doctorName = getDoctorName(b.doctorId);
+                    const statusClass = b.status === 'Pending' ? 'pending-status' : b.status === 'Confirmed' ? 'text-green-600 font-semibold' : 'text-gray-500 italic';
+                    let actionButton = '';
+                    if (b.status === 'Pending') {
+                        actionButton = `<button onclick="updateBookingStatus('${b.id}', 'Confirmed')" class="text-white bg-yellow-500 hover:bg-yellow-600 px-3 py-1 rounded-lg text-xs mr-2 transition">Confirm</button>`;
+                    } else if (b.status === 'Confirmed') {
+                        actionButton = `<button onclick="updateBookingStatus('${b.id}', 'Canceled')" class="text-white bg-red-500 hover:bg-red-600 px-3 py-1 rounded-lg text-xs transition">Cancel</button>`;
+                    } else if (b.status === 'Canceled') {
+                        actionButton = `<button onclick="confirmDelete('Booking ${b.id}', '${b.id}', 'booking')" class="text-white bg-gray-400 hover:bg-gray-500 px-3 py-1 rounded-lg text-xs transition">Archive</button>`;
+                    }
+
+                    return `
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${b.id}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${b.patientName}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${doctorName}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${b.dateTime}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm"><span class="${statusClass}">${b.status}</span></td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">${actionButton}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        function updateBookingStatus(id, newStatus) {
+            const booking = appState.bookings.find(b => b.id === id);
+            if (booking) {
+                booking.status = newStatus;
+                openModal('Update Successful', 'success', `Booking ${id} status changed to ${newStatus}.`);
+                renderAdminTable();
+            }
+        }
+
+        // small helper to avoid injecting raw HTML in modal titles
+        function escapeHtml(unsafe) {
+            return unsafe.replace(/[&<"']/g, function (m) { return ({ '&': '&amp;', '<': '&lt;', '"': '&quot;', "'": '&#039;' })[m]; });
+        }
+
+        // Initializer
+        (function init() {
+            updateHeaderLoginButton();
+            renderAdminTable();
+            populateDoctorSelect();
+            renderDoctors();
+            showPage(appState.isAuthenticated ? 'admin' : 'home');
+        })();
+
+    </script>
+</body>
+</html>
